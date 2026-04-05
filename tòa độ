@@ -1,0 +1,64 @@
+local player = game.Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local setclipboard = setclipboard or toclipboard
+
+-- Xoá GUI cũ
+pcall(function()
+	if game.CoreGui:FindFirstChild("ToaDoUI") then
+		game.CoreGui.ToaDoUI:Destroy()
+	end
+end)
+
+-- GUI
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "ToaDoUI"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,260,0,120)
+frame.Position = UDim2.new(0.02,0,0.1,0)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.Active = true
+frame.Draggable = true
+Instance.new("UICorner", frame)
+
+-- Text
+local text = Instance.new("TextLabel", frame)
+text.Size = UDim2.new(1,0,0.6,0)
+text.BackgroundTransparency = 1
+text.TextColor3 = Color3.new(1,1,1)
+text.Font = Enum.Font.GothamBold
+text.TextScaled = true
+text.Text = "Loading..."
+
+-- Nút COPY
+local copyBtn = Instance.new("TextButton", frame)
+copyBtn.Size = UDim2.new(0.9,0,0.3,0)
+copyBtn.Position = UDim2.new(0.05,0,0.65,0)
+copyBtn.Text = "COPY TOA DO"
+copyBtn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+copyBtn.TextColor3 = Color3.new(1,1,1)
+copyBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", copyBtn)
+
+local currentPos = nil
+
+-- Update tọa độ
+RunService.RenderStepped:Connect(function()
+	local char = player.Character
+	if char and char:FindFirstChild("HumanoidRootPart") then
+		local pos = char.HumanoidRootPart.Position
+		currentPos = pos
+		text.Text = string.format("X: %.1f\nY: %.1f\nZ: %.1f", pos.X, pos.Y, pos.Z)
+	end
+end)
+
+-- Copy
+copyBtn.MouseButton1Click:Connect(function()
+	if currentPos and setclipboard then
+		local str = string.format("%.1f, %.1f, %.1f", currentPos.X, currentPos.Y, currentPos.Z)
+		setclipboard(str)
+		copyBtn.Text = "DA COPY!"
+		task.wait(1)
+		copyBtn.Text = "COPY TOA DO"
+	end
+end)
