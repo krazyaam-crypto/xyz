@@ -1,64 +1,66 @@
 local player = game.Players.LocalPlayer
-local RunService = game:GetService("RunService")
-local setclipboard = setclipboard or toclipboard
 
 -- Xoá GUI cũ
 pcall(function()
-	if game.CoreGui:FindFirstChild("ToaDoUI") then
-		game.CoreGui.ToaDoUI:Destroy()
+	if game.CoreGui:FindFirstChild("TP_UI") then
+		game.CoreGui.TP_UI:Destroy()
 	end
 end)
 
 -- GUI
 local gui = Instance.new("ScreenGui", game.CoreGui)
-gui.Name = "ToaDoUI"
+gui.Name = "TP_UI"
 
 local frame = Instance.new("Frame", gui)
-frame.Size = UDim2.new(0,260,0,120)
-frame.Position = UDim2.new(0.02,0,0.1,0)
+frame.Size = UDim2.new(0,220,0,150)
+frame.Position = UDim2.new(0.05,0,0.3,0)
 frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
 frame.Active = true
 frame.Draggable = true
 Instance.new("UICorner", frame)
 
--- Text
-local text = Instance.new("TextLabel", frame)
-text.Size = UDim2.new(1,0,0.6,0)
-text.BackgroundTransparency = 1
-text.TextColor3 = Color3.new(1,1,1)
-text.Font = Enum.Font.GothamBold
-text.TextScaled = true
-text.Text = "Loading..."
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0.25,0)
+title.BackgroundTransparency = 1
+title.Text = "Teleport Menu"
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
 
--- Nút COPY
-local copyBtn = Instance.new("TextButton", frame)
-copyBtn.Size = UDim2.new(0.9,0,0.3,0)
-copyBtn.Position = UDim2.new(0.05,0,0.65,0)
-copyBtn.Text = "COPY TOA DO"
-copyBtn.BackgroundColor3 = Color3.fromRGB(40,40,40)
-copyBtn.TextColor3 = Color3.new(1,1,1)
-copyBtn.Font = Enum.Font.GothamBold
-Instance.new("UICorner", copyBtn)
+-- Tạo nút
+local function makeBtn(text, pos)
+	local b = Instance.new("TextButton", frame)
+	b.Size = UDim2.new(0.9,0,0.25,0)
+	b.Position = pos
+	b.Text = text
+	b.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	b.TextColor3 = Color3.new(1,1,1)
+	b.Font = Enum.Font.GothamBold
+	Instance.new("UICorner", b)
+	return b
+end
 
-local currentPos = nil
+local tp1 = makeBtn("TP 1", UDim2.new(0.05,0,0.3,0))
+local tp2 = makeBtn("TP 2", UDim2.new(0.05,0,0.6,0))
 
--- Update tọa độ
-RunService.RenderStepped:Connect(function()
+-- Hàm teleport
+local function teleport(pos)
 	local char = player.Character
 	if char and char:FindFirstChild("HumanoidRootPart") then
-		local pos = char.HumanoidRootPart.Position
-		currentPos = pos
-		text.Text = string.format("X: %.1f\nY: %.1f\nZ: %.1f", pos.X, pos.Y, pos.Z)
+		char.HumanoidRootPart.CFrame = CFrame.new(pos)
 	end
+end
+
+-- Tọa độ của bạn
+local pos1 = Vector3.new(-477.7, -9.9, 3.6)
+local pos2 = Vector3.new(-477.3, -9.9, -151.6)
+
+-- Sự kiện
+tp1.MouseButton1Click:Connect(function()
+	teleport(pos1)
 end)
 
--- Copy
-copyBtn.MouseButton1Click:Connect(function()
-	if currentPos and setclipboard then
-		local str = string.format("%.1f, %.1f, %.1f", currentPos.X, currentPos.Y, currentPos.Z)
-		setclipboard(str)
-		copyBtn.Text = "DA COPY!"
-		task.wait(1)
-		copyBtn.Text = "COPY TOA DO"
-	end
+tp2.MouseButton1Click:Connect(function()
+	teleport(pos2)
 end)
